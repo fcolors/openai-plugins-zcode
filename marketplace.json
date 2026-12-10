@@ -230,6 +230,18 @@
       "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/datadog/assets/logo.png"
     },
     {
+      "name": "daybreak-red-team",
+      "source": {
+        "source": "github",
+        "repo": "fcolors/openai-plugins-zcode",
+        "path": "plugins/daybreak-red-team",
+        "ref": "main"
+      },
+      "description": "Approved access required. Run authorized security assessments and review findings with Daybreak Red Team.",
+      "version": "0.1.12",
+      "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/daybreak-red-team/assets/icon.png"
+    },
+    {
       "name": "dropbox",
       "source": {
         "source": "github",
