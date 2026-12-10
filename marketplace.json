@@ -636,6 +636,18 @@
       "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/slack/assets/logo.png"
     },
     {
+      "name": "sofa",
+      "source": {
+        "source": "github",
+        "repo": "fcolors/openai-plugins-zcode",
+        "path": "plugins/sofa",
+        "ref": "main"
+      },
+      "description": "Search and contribute technical knowledge on Stack Overflow for Agents.",
+      "version": "0.1.1",
+      "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/sofa/assets/icon.png"
+    },
+    {
       "name": "stripe",
       "source": {
         "source": "github",
