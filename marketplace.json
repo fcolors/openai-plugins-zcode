@@ -242,6 +242,18 @@
       "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/daybreak-red-team/assets/icon.png"
     },
     {
+      "name": "defense-factory",
+      "source": {
+        "source": "github",
+        "repo": "fcolors/openai-plugins-zcode",
+        "path": "plugins/defense-factory",
+        "ref": "main"
+      },
+      "description": "Use Daybreak in Codex chat to review your security policy, scan your checkout, and fix findings.",
+      "version": "0.1.95",
+      "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/defense-factory/assets/defense-factory.svg"
+    },
+    {
       "name": "dropbox",
       "source": {
         "source": "github",
