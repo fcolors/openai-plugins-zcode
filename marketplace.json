@@ -238,7 +238,7 @@
         "ref": "main"
       },
       "description": "Approved access required. Run authorized security assessments and review findings with Daybreak Red Team.",
-      "version": "0.1.12",
+      "version": "0.1.15",
       "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/daybreak-red-team/assets/icon.png"
     },
     {

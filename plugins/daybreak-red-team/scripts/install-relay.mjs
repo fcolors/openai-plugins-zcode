@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Install the customer relay without a Linux assessment runtime or AppArmor.
 import { mkdtemp, rm } from 'node:fs/promises';
-import { homedir, tmpdir } from 'node:os';
+import { homedir, machine, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getChatGPTAuth, getHostedAuth } from './codex-auth.mjs';
@@ -50,11 +50,23 @@ export async function relayReleaseMetadata({ releaseUrl, codexPath } = {}, {
   });
 }
 
-export function relayPlatform(os = process.platform, arch = process.arch) {
+// An x64 Node process can run under emulation on ARM64 Windows. Match
+// the native architecture that will run the PowerShell handoff.
+function hostArchitecture() {
+  if (process.platform === 'win32' &&
+      (process.env.PROCESSOR_ARCHITEW6432?.toUpperCase() === 'ARM64' || /^(arm64|aarch64)$/i.test(machine()))) {
+    return 'arm64';
+  }
+  return process.arch;
+}
+
+export function relayPlatform(os = process.platform, arch = hostArchitecture()) {
   if (os === 'darwin' && arch === 'arm64') return 'darwin-arm64';
   if (os === 'linux' && arch === 'x64') return 'linux-amd64';
   if (os === 'linux' && arch === 'arm64') return 'linux-arm64';
-  throw new Error('The customer relay supports macOS/arm64, Linux/amd64, and Linux/arm64.');
+  if (os === 'win32' && arch === 'x64') return 'windows-amd64';
+  if (os === 'win32' && arch === 'arm64') return 'windows-arm64';
+  throw new Error('The customer relay supports macOS/arm64, Linux and Windows on amd64 or arm64.');
 }
 
 export async function installRelay(options = {}, {
@@ -63,14 +75,16 @@ export async function installRelay(options = {}, {
 } = {}) {
   const target = platform(); // Reject unsupported hosts before authentication.
   const pin = assessmentRelay(options.relay, target);
-  const checksum = pin.sha256;
   const cache = options.cache ?? (environment.CODEX_HOME
     ? join(environment.CODEX_HOME, 'codex-security-red-relays')
     : join(home(), '.cache', 'lida', 'relay'));
-  const directory = join(cache, target, checksum);
-  const canonical = await executableDirectory(directory, 'relay');
-  const path = join(canonical, 'lida-relay');
-  if (await verifiedCache(path, checksum, maxBytes, 'relay')) return { path, checksum, installed: false };
+  async function cacheEntry(checksum) {
+    const canonical = await executableDirectory(join(cache, target, checksum), 'relay');
+    const path = join(canonical, target.startsWith('windows-') ? 'lida-relay.exe' : 'lida-relay');
+    return { canonical, path, cached: await verifiedCache(path, checksum, maxBytes, 'relay') };
+  }
+  const preferred = await cacheEntry(pin.sha256);
+  if (preferred.cached) return { path: preferred.path, checksum: pin.sha256, installed: false };
   // Project sessions advertise immutable assessment-scoped downloads. Do not
   // give the standalone release service or a blob redirect a Platform key.
   const project = /^\/backend-api\/codex-red\/project\/assessments\/([A-Za-z0-9_-]{1,128})\/relay\/([a-z0-9-]+)$/.exec(pin.release_url);
@@ -83,7 +97,7 @@ export async function installRelay(options = {}, {
       expectedEnvironment: backend.environment });
     if (auth.kind !== 'apiKey') throw new RelaySelectionError('Sign in to Codex with a Platform project key.');
     const url = `${hostedBase(backend, auth)}/assessments/${project[1]}/relay/${target}`;
-    projectRelease = { signedBlobUrl: url, checksum, version: 'assessment' };
+    projectRelease = { signedBlobUrl: url, checksum: pin.sha256, version: 'assessment' };
     projectFetch = (destination, init) => {
       if (destination !== url) throw new RelaySelectionError('Unexpected relay destination.');
       return fetchImpl(url, { ...init, redirect: 'error', headers: { Authorization: `Bearer ${auth.token}` } });
@@ -93,9 +107,14 @@ export async function installRelay(options = {}, {
     if (error instanceof RelaySelectionError) throw error;
     throw new RelaySelectionError('Could not obtain the selected relay release. Check release access or explicitly choose a compatible relay.');
   });
-  if (metadata.checksum?.toLowerCase() !== checksum) {
-    throw new RelaySelectionError('The available release does not match the selected relay. Use a verified cached copy or explicitly choose a compatible relay.');
+  // The ChatGPT channel can advance after start. Its authenticated checksum
+  // identifies the download and cache entry. Only the CLI supplies --sha256.
+  const checksum = metadata.checksum.toLowerCase();
+  if (options.sha256 !== undefined && checksum !== options.sha256) {
+    throw new RelaySelectionError('The relay release does not match the requested --sha256.');
   }
+  const { canonical, path, cached } = checksum === pin.sha256 ? preferred : await cacheEntry(checksum);
+  if (cached) return { path, checksum, installed: false };
   const staging = await mkdtemp(join(process.platform === 'win32' ? canonical : tmpdir(), 'lida-relay-download-'));
   try {
     if (process.platform === 'win32') await checkRelayDirectory(staging);
