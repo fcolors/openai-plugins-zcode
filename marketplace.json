@@ -238,7 +238,7 @@
         "ref": "main"
       },
       "description": "Approved access required. Run authorized security assessments and review findings with Daybreak Red Team.",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/daybreak-red-team/assets/icon.png"
     },
     {
@@ -250,7 +250,7 @@
         "ref": "main"
       },
       "description": "Use Daybreak in Codex chat to review your security policy, scan your checkout, and fix findings.",
-      "version": "0.1.95",
+      "version": "0.1.96",
       "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/defense-factory/assets/defense-factory.svg"
     },
     {
