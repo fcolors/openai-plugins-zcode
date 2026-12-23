@@ -250,7 +250,7 @@
         "ref": "main"
       },
       "description": "Use Daybreak in Codex chat to review your security policy, scan your checkout, and fix findings.",
-      "version": "0.1.97",
+      "version": "0.1.98",
       "icon": "https://raw.githubusercontent.com/fcolors/openai-plugins-zcode/main/plugins/defense-factory/assets/defense-factory.svg"
     },
     {
